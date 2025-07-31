@@ -12,10 +12,10 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/您的用户名/ComfyUI_TinyTerraLyNodes"  # 更新为您的仓库地址
+Repository = "https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes"  # 更新为您的仓库地址
 
 [tool.comfy]
-PublisherId = "您的用户名"  # 更新为您的GitHub用户名
+PublisherId = "Ly-scnu"
 DisplayName = "TinyTerraLy Enhanced Nodes"
 Icon = "images/icon.jpg"
 Models = []

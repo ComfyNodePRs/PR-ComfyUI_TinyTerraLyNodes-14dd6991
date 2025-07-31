@@ -7,7 +7,7 @@
 [![ComfyUI Compatible](https://img.shields.io/badge/ComfyUI-v0.345%2B-brightgreen.svg)](https://github.com/comfyanonymous/ComfyUI)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-yellow.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/yourusername/ComfyUI_tinyterraNodes?style=social)](https://github.com/yourusername/ComfyUI_tinyterraNodes)
+[![GitHub Stars](https://img.shields.io/github/stars/Ly-scnu/ComfyUI_TinyTerraLyNodes?style=social)](https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes)
 
 </div>
 
@@ -16,7 +16,8 @@
 > 💡 **学习笔记 / Learning Note**: This project is enhanced by a design student passionate about programming and visual optimization. All improvements are made for learning purposes and to give back to the amazing open source community that makes projects like this possible. 
 
 **Original Foundation**: [TinyTerra](https://github.com/TinyTerra) - *Thank you for the excellent base!*  
-**Learning Enhancement**: [Ly-a11](https://github.com/Ly-a11) - *Student practitioner focusing on UX & Typography*
+**Enhanced by**: [Ly-scnu](https://github.com/Ly-scnu) - *华南师范大学 (South China Normal University) 学生*  
+**Focus Areas**: 中文字体渲染优化 • 用户体验改进 • 跨平台兼容性
 
 ---
 
@@ -32,11 +33,28 @@
 
 ![Enhanced Preview](images/tinyterra_pipeSDXL.png)
 
+## ✨ 主要特色功能 / Key Features
+
+### 🎯 专业中文字体渲染
+- **方正仿宋字体** - 专为中文优化的高质量字体渲染
+- **智能语言检测** - 自动选择最适合的中文/英文字体
+- **2倍抗锯齿** - 告别模糊文字，享受水晶般清晰的显示效果
+
+### 🌈 25种颜色组合方案
+- **5种背景色**: 白色、黑色、灰色变体、蓝色
+- **5种文字色**: 白色、黑色、红色、绿色、蓝色
+- **完美对比度** - 确保在任何背景下都有优秀的可读性
+
+### 🔧 增强的用户体验
+- **统一字体控制** - X/Y/Z轴独立的字体大小控制
+- **完整边框布局** - 专业的四边框架设计
+- **跨平台兼容** - Windows/macOS/Linux全平台支持
+
 ## 📦 Quick Installation
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/TinyTerra/ComfyUI_tinyterraNodes.git
+git clone https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes.git
 # Restart ComfyUI and enjoy enhanced typography!
 ```
 
@@ -250,8 +268,8 @@ If our enhancements help your workflow, please ⭐ star this repository to suppo
 
 *🎓 Student Project • 🌍 Open Source • 🤝 Community Driven*
 
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/yourusername/ComfyUI_tinyterraNodes)
-[![Issues](https://img.shields.io/badge/Issues-Welcome-brightgreen?logo=github)](https://github.com/yourusername/ComfyUI_tinyterraNodes/issues)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-blue?logo=github)](https://github.com/yourusername/ComfyUI_tinyterraNodes/pulls)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes)
+[![Issues](https://img.shields.io/badge/Issues-Welcome-brightgreen?logo=github)](https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes/issues)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-blue?logo=github)](https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes/pulls)
 
 </div>

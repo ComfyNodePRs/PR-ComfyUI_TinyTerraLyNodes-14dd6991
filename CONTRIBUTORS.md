@@ -8,7 +8,7 @@
 - Established the foundation for all advanced features
 
 ## Enhanced Version
-**[Ly-a11](https://github.com/Ly-a11)**
+**[Ly-scnu](https://github.com/Ly-scnu)**
 - Advanced Font System Implementation
 - Chinese Language Support & Typography
 - High-Quality Text Rendering (2x Supersampling)
