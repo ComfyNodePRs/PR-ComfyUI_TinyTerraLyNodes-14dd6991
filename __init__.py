@@ -122,7 +122,7 @@ if config_value_validator("ttNodes", "auto_update", 'false') == 'true':
 
 # --------- WEB ---------- #
 # Remove old web JS folder
-web_extension_path = os.path.join(comfy_path, "web", "extensions", "tinyterraNodes")
+web_extension_path = os.path.join(comfy_path, "web", "extensions", "TinyTerraLyNodes")
 
 if os.path.exists(web_extension_path):
     try:

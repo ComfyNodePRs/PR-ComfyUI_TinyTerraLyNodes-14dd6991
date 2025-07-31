@@ -1,5 +1,5 @@
 [project]
-name = "comfyui_tinyterranodes"
+name = "comfyui_tinyterralynodes"
 description = "Enhanced xyPlot with systematic model testing, automated quality assessment, various pipe nodes, fullscreen image viewer, and professional Chinese typography support."
 version = "2.1.0"
 license = { file = "LICENSE" }

@@ -30,7 +30,7 @@ class TinyTerra extends EventTarget {
                 const options = getCanvasMenuOptions.apply(this, [...args]);
                 options.push(null);
                 options.push({
-                    content: `🌏 tinyterraNodes`,
+                    content: `🌏 TinyTerraLyNodes`,
                     className: "ttN-contextmenu-item ttN-contextmenu-main-item",
                     submenu: {
                         options: that.getTinyTerraContextMenuItems(),
@@ -165,7 +165,11 @@ class TinyTerra extends EventTarget {
                 content: "⭐ Star on Github",
                 className: "tinyterra-contextmenu-item",
                 callback: (...args) => {
+                    // 同时打开原作者和当前维护者的GitHub链接
                     window.open("https://github.com/TinyTerra/ComfyUI_tinyterraNodes", "_blank");
+                    setTimeout(() => {
+                        window.open("https://github.com/Ly-scnu", "_blank");
+                    }, 200); // 稍微延迟以避免浏览器阻止弹窗
                 },
             },
             {
@@ -617,19 +621,56 @@ class TinyTerra extends EventTarget {
         this.downKeys["^" + e.key.toLocaleUpperCase()] = false
     }
     injectTtnCss() {
+        console.log("TinyTerraLyNodes: Starting CSS injection...");
+        
+        // Remove any existing ttN CSS to avoid duplicates
+        const existingLink = document.querySelector('link[href*="ttN.css"]');
+        if (existingLink) {
+            existingLink.remove();
+            console.log("TinyTerraLyNodes: Removed existing CSS link");
+        }
+
         const link = document.createElement("link");
         link.rel = "stylesheet";
         link.type = "text/css";
-        link.href = "extensions/ComfyUI_tinyterraNodes/ttN.css";
-
-        link.onerror = function () {
-            if (this.href.includes("comfyui_tinyterranodes")) {
-                console.error("tinyterraNodes: Failed to load CSS file. Please check nodepack folder name.");
+        
+        // Try multiple potential paths
+        const pathsToTry = [
+            "extensions/ComfyUI_TinyTerraLyNodes/ttN.css",
+            "/extensions/ComfyUI_TinyTerraLyNodes/ttN.css",
+            "custom_nodes/ComfyUI_TinyTerraLyNodes/js/ttN.css",
+            "/custom_nodes/ComfyUI_TinyTerraLyNodes/js/ttN.css",
+            "./ttN.css"
+        ];
+        
+        let currentPathIndex = 0;
+        
+        const tryNextPath = () => {
+            if (currentPathIndex >= pathsToTry.length) {
+                console.error("TinyTerraLyNodes: Failed to load CSS file from all attempted paths:", pathsToTry);
                 return;
             }
-            this.href = "extensions/comfyui_tinyterranodes/ttN.css"
-        }
+            
+            const currentPath = pathsToTry[currentPathIndex];
+            console.log(`TinyTerraLyNodes: Trying CSS path [${currentPathIndex + 1}/${pathsToTry.length}]:`, currentPath);
+            link.href = currentPath;
+            currentPathIndex++;
+        };
+
+        link.onload = function () {
+            console.log("TinyTerraLyNodes: CSS loaded successfully from:", this.href);
+        };
+
+        link.onerror = function () {
+            console.log(`TinyTerraLyNodes: CSS failed to load from: ${this.href}`);
+            tryNextPath();
+        };
+
+        // Start with the first path
+        tryNextPath();
         document.head.appendChild(link);
+        
+        console.log("TinyTerraLyNodes: CSS link element added to head");
     }
 }
 

@@ -1,248 +1,416 @@
-# 🎨 TinyTerraLy Enhanced Nodes
+# 🎨 ComfyUI TinyTerraLy Nodes
 
 <div align="center">
 
-*Advanced ComfyUI Custom Nodes with Professional Chinese Typography & Enhanced UX*
+**Professional ComfyUI Plotting & Visualization Nodes with Advanced Chinese Typography Support**
 
-[![ComfyUI Compatible](https://img.shields.io/badge/ComfyUI-v0.345%2B-brightgreen.svg)](https://github.com/comfyanonymous/ComfyUI)
+[![ComfyUI Compatible](https://img.shields.io/badge/ComfyUI-v0.3.45%2B-brightgreen.svg)](https://github.com/comfyanonymous/ComfyUI)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-yellow.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/Ly-scnu/ComfyUI_TinyTerraLyNodes?style=social)](https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes)
+[![Nodes](https://img.shields.io/badge/Nodes-ttN-orange.svg)](https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes)
+
+*Enhanced TinyTerra fork with perfect Chinese font rendering and professional typography*
 
 </div>
 
-## 🌟 Learning Journey & Open Source Spirit
-
-> 💡 **学习笔记 / Learning Note**: This project is enhanced by a design student passionate about programming and visual optimization. All improvements are made for learning purposes and to give back to the amazing open source community that makes projects like this possible. 
-
-**Original Foundation**: [TinyTerra](https://github.com/TinyTerra) - *Thank you for the excellent base!*  
-**Enhanced by**: [Ly-scnu](https://github.com/Ly-scnu) - *华南师范大学 (South China Normal University) 学生*  
-**Focus Areas**: 中文字体渲染优化 • 用户体验改进 • 跨平台兼容性
-
 ---
 
-## 🚀 What's New in This Enhanced Version
-
-### 🎯 Major Learning Achievements
-- ✨ **Professional Chinese Typography** - Crystal clear Chinese text rendering
-- 🌈 **Advanced Color System** - 5 background & 5 text color options  
-- 📐 **Unified Font Control** - Perfect typography consistency
-- 🔧 **ComfyUI v0.345+ Compatible** - Latest workflow support
-- 🌐 **Cross-Platform Font System** - Windows/macOS/Linux ready
-- ⚡ **High-Quality Anti-Aliasing** - 2x supersampling for sharp text
-
-![Enhanced Preview](images/tinyterra_pipeSDXL.png)
-
-## ✨ 主要特色功能 / Key Features
-
-### 🎯 专业中文字体渲染
-- **方正仿宋字体** - 专为中文优化的高质量字体渲染
-- **智能语言检测** - 自动选择最适合的中文/英文字体
-- **2倍抗锯齿** - 告别模糊文字，享受水晶般清晰的显示效果
-
-### 🌈 25种颜色组合方案
-- **5种背景色**: 白色、黑色、灰色变体、蓝色
-- **5种文字色**: 白色、黑色、红色、绿色、蓝色
-- **完美对比度** - 确保在任何背景下都有优秀的可读性
-
-### 🔧 增强的用户体验
-- **统一字体控制** - X/Y/Z轴独立的字体大小控制
-- **完整边框布局** - 专业的四边框架设计
-- **跨平台兼容** - Windows/macOS/Linux全平台支持
-
-## 📦 Quick Installation
-
-```bash
-cd ComfyUI/custom_nodes
-git clone https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes.git
-# Restart ComfyUI and enjoy enhanced typography!
-```
-
-## 🎨 Student Learning Achievements
+## 🌟 Key Features
 
 <table>
 <tr>
 <td width="50%">
 
-### 🌏 Typography Revolution
-- **🔤 Smart Language Detection** - Auto-selects Chinese/English fonts
-- **📝 Calligraphy-Grade Rendering** - 方正仿宋 for elegant Chinese text
-- **⚡ 2x Anti-Aliasing** - Crystal clear, no more blurry text
-- **🎯 Perfect Centering** - Professional layout alignment
+### ✨ **Core Capabilities**
+- 🎯 **Advanced XY Plotting** - Professional grid layout generation
+- 🔤 **Perfect Chinese Support** - Intelligent font detection & rendering
+- 🎨 **Complete Style Control** - Colors, fonts, and size customization
+- 📐 **Precise Layout** - Full borders with overlap prevention
+- ⚡ **Plug & Play** - Included sample workflow
 
 </td>
 <td width="50%">
 
-### 🎨 Visual Enhancement
-- **🌈 5 Background Colors** - White, Black, Gray variants, Blue
-- **✨ 5 Text Colors** - White, Black, Red, Green, Blue  
-- **📐 Unified Font Sizing** - X/Y/Z axis independent control
-- **🖼️ Complete Borders** - Four-sided perfect frame layout
+### 🚀 **Technical Advantages**
+- 🔍 **2x Anti-aliasing** - Crystal-clear text rendering
+- 🌐 **Cross-platform** - Win/Mac/Linux full support
+- 🔧 **Smart Adaptation** - Perfect ComfyUI latest version compatibility
+- 📝 **Suffix Cleanup** - Auto-optimized model name display
+- 🎛️ **14-Parameter Control** - Pixel-perfect precision
 
 </td>
 </tr>
 </table>
 
-### 🔧 Technical Learning Highlights
+---
 
-| Feature | Before (Challenge) | After (Learning Solution) |
-|---------|-------------------|---------------------------|
-| **Chinese Text** | ❌ Squares/Blurry | ✅ Beautiful 方正仿宋 rendering |
-| **File Extensions** | ❌ `.safetensors` clutter | ✅ Clean auto-removal |
-| **Font Consistency** | ❌ Mixed sizes | ✅ Unified typography |
-| **Border Layout** | ❌ Incomplete frames | ✅ Perfect 4-side borders |
-| **Color Options** | ❌ Limited choices | ✅ 25 color combinations |
+## 📦 Installation
 
-### 🛠️ Student-Built Tools
+### 🎯 Method 1: ComfyUI Manager (Recommended)
+1. Open ComfyUI Manager
+2. Search for **"TinyTerraLy"** or **"ttN"**
+3. Click Install and restart ComfyUI
 
-- **📁 Font Configuration System** - JSON-based font management
-- **🔧 Installation Scripts** - Automated font setup tools  
-- **📊 Preview Generator** - Font sample testing system
-- **📚 Comprehensive Docs** - Learning-focused documentation
+### 🔧 Method 2: Git Clone
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes.git
+# Restart ComfyUI
+```
 
-## 🌟 Core Features & Learning Improvements
-
-### 🎨 Enhanced XY(Z) Plot System  
-Our **main focus area** - Advanced plotting with beautiful typography:
-- **🖼️ Image Grid Generation** - Perfect layouts with custom colors
-- **📊 Multi-axis Support** - X, Y, Z plotting capabilities  
-- **🎯 Smart Syntax** - Node-based programming approach
-- **🔧 Auto-completion** - Context-aware suggestions
-
-### 🖥️ Professional UI Enhancements
-- **🌏 Fullscreen Viewer** - Slideshow mode with shortcuts (`Shift+F11`)
-- **⚡ Dynamic Widgets** - Auto-hide/show relevant controls
-- **🎨 Interface Tools** - Node dimensions, colors, link styling
-- **📝 Smart Autocomplete** - Embeddings, LoRAs, categories
-
-### 📁 File & Workflow Management
-- **📅 Smart Date Parsing** - `%date:yyyy-MM-dd%` format support
-- **🔗 Workflow Integration** - Embed workflows in outputs
-- **📝 Prefix Templates** - Dynamic filename generation
-- **🔄 Auto-Update System** - Keep nodes current (optional)
+### 📁 Method 3: Manual Download
+1. Download this repository's ZIP file
+2. Extract to `ComfyUI/custom_nodes/ComfyUI_TinyTerraLyNodes`
+3. Restart ComfyUI
 
 ---
 
-## 🙏 Acknowledgments & Learning Philosophy
+## 🎬 Preview
 
-> **For Learning & Practice Only**: This enhanced version is created by a design student passionate about improving user experience and learning programming. All modifications are made with respect for the original work and with the goal of contributing back to the open source community.
+### Node Interface
+![Node Interface](images/节点.png)
 
-### 🎓 Why This Project Exists
-- **📚 Learning Programming** - Practical Python and UI development practice
-- **🎨 Design Skills** - Typography, color theory, and UX improvement
-- **🌐 Community Contribution** - Sharing improvements to help others
-- **🔄 Open Source Spirit** - Giving back to the community that teaches us
+### Generated Results
+![Generated Results](images/结果.png)
 
-### 💖 Special Thanks To
-- **[TinyTerra](https://github.com/TinyTerra)** - Original brilliant foundation
-- **[ComfyUI Community](https://github.com/comfyanonymous/ComfyUI)** - Amazing platform and inspiration  
-- **Open Source Developers** - Without you, none of this learning would be possible
-- **Chinese Typography Community** - Font knowledge and cultural appreciation
+---
 
-### 🤝 Learning Collaboration
-*We welcome feedback, suggestions, and learning opportunities from experienced developers. This project is about growth, not competition.*
+## 🚀 Quick Start
+
+### 📋 Complete Workflow Package
+
+**🎉 This plugin includes a complete sample workflow!**
+
+📁 **[View Workflow File →](workflow.json)**
+
+**Usage Steps:**
+1. **Load Workflow**: Drag [`workflow.json`](workflow.json) into ComfyUI
+2. **Setup Models**: Configure your checkpoints and other models
+3. **Start Generation**: Enjoy professional grid layouts
+
+**Workflow Features:**
+- ✅ Pre-configured XY plotting setup
+- ✅ Optimized Chinese font parameters
+- ✅ Professional color schemes
+- ✅ Multiple parameter variation examples
+
+### 🎨 Node Usage Guide
+
+**Find Nodes:** Look for `ttN → xyPlot → advPlot images` in your node browser
+
+**Basic Setup:**
+1. Connect image grid input
+2. Configure plotting parameters
+3. Adjust font and color settings
+
+---
+
+## 📋 Node Details
+
+### Core Nodes
+
+| Node Name | Category | Description |
+|-----------|----------|-------------|
+| **ttN advPlot images** | `ttN/xyPlot` | Advanced XY plotting with Chinese font support |
+| **ttN advanced xyPlot** | `ttN/xyPlot` | Enhanced plotting parameter control |
+
+### Parameter Reference
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `background_color` | Dropdown | "white" | Background color selection |
+| `text_color` | Dropdown | "black" | Text color selection |
+| `font_size_mode` | Dropdown | "Auto" | Font mode (Auto/Fixed) |
+| `x_font_size` | Slider | 32 | X-axis font size (12-100) |
+| `y_font_size` | Slider | 32 | Y-axis font size (12-100) |
+| `z_font_size` | Slider | 32 | Z-axis font size (12-100) |
+| `chinese_font` | Dropdown | "方正仿宋" | Chinese font selection |
+| `english_font` | Dropdown | "Times New Roman" | English font selection |
+
+---
+
+## 🔧 Core Improvements
+
+### 🎯 Major Contribution: Perfect Latest ComfyUI Ecosystem Adaptation
+- 🔧 **ComfyUI v0.345+ Full Compatibility** - Adapted for 2025 latest version, resolving original incompatibility issues
+- 🚀 **Nunchaku & Flux Kontext Support** - Perfect adaptation for latest AI toolchain
+- 🌟 **Forward Compatibility Guarantee** - Ensures continued compatibility with future versions
+
+### 🌏 Core Pain Points Resolved
+#### Issues with Original Version:
+- ❌ **Chinese Display Squares/Garbled** - Lack of Chinese font support
+- ❌ **Inconsistent Font Sizes** - "Large and small" affecting aesthetics
+- ❌ **Incomplete Borders** - Missing right border
+- ❌ **Version Compatibility Issues** - Conflicts with new ComfyUI
+
+#### Our Solutions:
+- ✅ **Professional Chinese Font Rendering** - Intelligent language detection + FangZheng FangSong font
+- ✅ **Unified Font Control System** - X/Y/Z axis independent size control, goodbye to clutter
+- ✅ **Complete Four-sided Borders** - Rewritten layout algorithm ensuring visual integrity
+- ✅ **2x Anti-aliasing Technology** - Goodbye to blurry text, enjoy crystal-clear display
+
+---
+
+## ✨ New Feature Highlights
+
+### 🎯 Chinese Font Support
+> **Personal Need**: Improve Chinese model name display
+
+#### Intelligent Bilingual Font Rendering
+- **Automatic Language Detection**: Auto-switches Chinese font when Chinese characters >30%
+- **Professional Chinese Fonts**: FangZheng FangSong/Microsoft YaHei/SimSun/SimHei options
+- **Elegant English Fonts**: Times New Roman/Arial/Calibri/Consolas options
+- **Mixed Text Support**: Chinese-English mixed display, best of both worlds
+
+#### High-Quality Rendering Technology
+- **2x Supersampling Anti-aliasing**: Eliminates text edge aliasing, crystal-clear clarity
+- **LANCZOS High-Quality Scaling**: Ensures sharp effects at any size
+- **Smart Suffix Cleanup**: Auto-removes `.safetensors`, `.ckpt` etc. suffixes
+
+### 🌈 Color Selection Extensions
+> **Convenience Feature**: Provides more background and text color options
+
+| Background Color | RGB Value | Recommended Use | Best Text Color |
+|------------------|-----------|-----------------|-----------------|
+| **White** | (255,255,255) | Classic light theme | Black |
+| **Black** | (0,0,0) | Professional dark theme | White |
+| **Dark Gray** | (64,64,64) | Modern professional style | White |
+| **Light Gray** | (192,192,192) | Soft neutral theme | Black |
+| **Blue** | (70,130,180) | Technical demonstrations | White |
+
+### 🔧 Font Size Control
+> **Unified Display**: Resolves font size inconsistency issues
+
+#### New Control Options
+- **font_size_mode**: Auto(original) / Fixed(fixed)
+- **x_font_size**: X-axis font size (12-100)
+- **y_font_size**: Y-axis font size (12-100) 
+- **z_font_size**: Z-axis font size (12-100)
+- **Overlap Prevention**: Auto-adjusts when fonts too large
+- **Center Alignment**: Label position optimization
+
+---
+
+## 📦 Complete Feature Setup (Recommended)
+
+### Basic Installation
+After installation, basic features are immediately available, including Chinese font support and all core features.
+
+### Advanced Font System (Optional)
+```bash
+# Enter plugin directory
+cd ComfyUI_TinyTerraLyNodes/fonts
+
+# Install font management system (get FangZheng FangSong and other advanced fonts)
+python install_fonts.py
+
+# Preview all available font effects
+python font_samples.py
+```
+
+---
+
+## 🔧 Compatibility Test Report
+
+| Component | Version Requirement | Test Status | Notes |
+|-----------|---------------------|-------------|-------|
+| **ComfyUI** | **v0.345+** | ✅ Full Support | 2025 latest version thoroughly tested |
+| **Flux Kontext** | All versions | ✅ Enhanced Adaptation | Specially optimized compatibility support |
+| **Nunchaku** | All versions | ✅ Enhanced Adaptation | Perfect support for latest features |
+| **Python** | 3.8+ | ✅ Supported | Cross-platform compatible |
+| **Operating System** | Win/Mac/Linux | ✅ All Platforms | Font system auto-adaptation |
+
+---
+
+## 🎯 Real-World Use Cases
+
+### Case 1: Professional Dark Theme Charts
+```
+Background: Black
+Text Color: White  
+Font Mode: Fixed
+X-axis Font: 28
+Y-axis Font: 28
+Chinese Font: FangZheng FangSong
+English Font: Times New Roman
+```
+**Effect**: "Black Myth Wukong Style1" displays clearly, uniform font size, professional appearance
+
+### Case 2: Chinese-English Mixed Technical Documentation Style
+```
+Background: Light Gray
+Text Color: Black
+Font Mode: Fixed
+All Axis Fonts: 24
+Chinese Font: Microsoft YaHei
+English Font: Calibri
+```
+**Effect**: Suitable for technical documentation, Chinese and English each with distinct characteristics, modern minimalist style
+
+---
+
+## 📋 Complete Parameter Control Panel
+
+### 🎛️ advPlot Enhanced Node Parameters (14 Precise Control Items)
+
+| Parameter | Type | Default | Description | New |
+|-----------|------|---------|-------------|-----|
+| **enabled** | Boolean | True | Node enable switch | - |
+| **image** | IMAGE | - | Input image grid | - |
+| **image_output** | Dropdown | "Preview" | Output mode selection | - |
+| **save_prefix** | String | "advPlot" | Save file prefix | - |
+| **file_type** | Dropdown | "png" | File format | - |
+| **embed_workflow** | Boolean | True | Embed workflow | - |
+| **background_color** | Dropdown | "Black" | Background color | ✅ **New** |
+| **text_color** | Dropdown | "White" | Text color | ✅ **New** |
+| **font_size_mode** | Dropdown | "Auto" | Font mode | ✅ **New** |
+| **x_font_size** | Slider | 32 | X-axis font size (12-100) | ✅ **New** |
+| **y_font_size** | Slider | 32 | Y-axis font size (12-100) | ✅ **New** |
+| **z_font_size** | Slider | 32 | Z-axis font size (12-100) | ✅ **New** |
+| **chinese_font** | Dropdown | "方正仿宋" | Chinese font selection | ✅ **New** |
+| **english_font** | Dropdown | "Times New Roman" | English font selection | ✅ **New** |
+
+### 🔍 Parameter Details
+
+#### Font Mode Comparison
+- **Auto Mode**: Original behavior, font size auto-adapts to text length
+- **Fixed Mode**: Uniform font size, goodbye to "large and small" inconsistency
+
+#### Smart Protection Mechanisms
+- **Overlap Detection**: Auto-fallback when fonts too large in Fixed mode
+- **Backward Compatibility**: Existing workflows need no modification, seamless upgrade
+- **Cross-platform Adaptation**: Font auto-fallback ensures compatibility
+
+---
+
+## 🏗️ Extensible Font Management System
+
+### 📁 Project Structure
+```
+ComfyUI_TinyTerraLyNodes/
+├── fonts/
+│   ├── font_config.json      # Font configuration core
+│   ├── install_fonts.py      # Font installation tool
+│   ├── font_samples.py       # Font preview generator
+│   ├── README.md            # Font system documentation
+│   └── FZFSK.TTF            # FangZheng FangSong font file
+├── ttNpy/                    # Core code
+└── README.md                # Main documentation
+```
+
+### ⚙️ Advanced User Guide
+
+#### Adding Custom Fonts
+1. **Add Font Files**: Copy `.ttf` files to `fonts/` directory
+2. **Modify Configuration**: Edit `fonts/font_config.json`
+```json
+{
+  "fonts": {
+    "chinese": [
+      {"name": "Your Font", "file": "YourFont.ttf"}
+    ]
+  }
+}
+```
+3. **Install Fonts**: Run `python install_fonts.py`
+4. **Restart ComfyUI**: New fonts will appear in dropdown menu
+
+#### Font Preview Tool
+```bash
+cd fonts/
+python font_samples.py
+# Generate preview images of all fonts for easy selection
+```
+
+---
+
+## 🛠️ Technical Implementation Details
+
+### 🔧 Major Improvement Methods
+
+<table>
+<tr>
+<td width="50%">
+
+### 🚀 Core Technical Innovations
+- **Intelligent Language Detection Algorithm** - Auto-switch when Chinese characters >30%
+- **2x Supersampling Anti-aliasing** - Eliminates text aliasing, crystal-level clarity
+- **LANCZOS High-Quality Scaling** - Ensures sharp effects at any size
+- **Layout Algorithm Reconstruction** - Resolves border missing issues
+
+</td>
+<td width="50%">
+
+### 🔧 Engineering Achievements
+- **14-Parameter Precision Control** - Pixel-level customization capability
+- **Smart Fallback Mechanism** - Auto-protection against overlap
+- **Cross-platform Font System** - Win/Mac/Linux full compatibility
+- **Backward Compatible Design** - Seamless upgrade guarantee
+
+</td>
+</tr>
+</table>
+
+### 🛠️ Specific Problem Resolution Comparison
+
+| Issue Type | Original Status | Enhanced Solution | Actual Effect |
+|------------|-----------------|-------------------|---------------|
+| **Chinese Display** | ❌ Squares/Garbled | ✅ Smart font selection | "Chinese fonts" display perfectly |
+| **Font Size** | ❌ Large-small inconsistency | ✅ Fixed mode unified control | All labels same size, professional appearance |
+| **Layout Borders** | ❌ Missing right border | ✅ Rewritten layout algorithm | Complete four-sided borders |
+| **File Suffixes** | ❌ .safetensors display | ✅ Smart suffix cleanup | "Model1" instead of "Model1.safetensors" |
+| **Version Compatibility** | ❌ New ComfyUI conflicts | ✅ v0.345+ full adaptation | Zero conflict stable operation |
+
+---
+
+## 🎓 Learning Achievements & Open Source Spirit
+
+### 💝 Acknowledgments & Respect
+> **First, our sincere thanks to the original author [TinyTerra](https://github.com/TinyTerra)!**
+
+This enhanced version is built entirely on TinyTerra's excellent foundational architecture. We:
+- ✅ **Respect Original**: Maintain original core functionality integrity
+- ✅ **Extend & Enhance**: Add new features without breaking original version  
+- ✅ **Learning-Oriented**: Motivated by learning and community contribution
+- ✅ **Open Source Giving Back**: Share improvements with entire community
+
+### 🎯 Project Motivation
+- 📚 **Learning Practice**: Improve programming and UI design skills through actual projects
+- 🌏 **Solve Pain Points**: Improve Chinese user experience in ComfyUI
+- 🤝 **Community Contribution**: Give back learning results to the open source community that helped us
+- 🔧 **Technical Exploration**: Explore adaptation and optimization of cutting-edge AI tools
+
+---
 
 ## 🚀 Quick Start Guide
 
-### 1. Best Node for Learning: `advPlot images` 
-**Our enhanced showcase node** - Perfect for testing typography improvements:
-
-```
-📍 Find: ttN → xyPlot → advPlot images
-✨ New Parameters:
-  • chinese_font: 方正仿宋 (recommended)
-  • english_font: Times New Roman  
-  • background_color: Black/White/Blue
-  • text_color: White/Black/Red
-  • font_size_mode: Fixed (for uniform sizing)
+### Step 1: Install and Restart
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes.git
+cd ComfyUI_TinyTerraLyNodes/fonts
+python install_fonts.py  # Install font system
+# Restart ComfyUI
 ```
 
-### 2. Essential Workflow Nodes
-| Node Type | Purpose | Enhancement |
-|-----------|---------|-------------|
-| **pipeLoader v2** | Efficient model loading | Advanced CLIP integration |
-| **pipeKSampler v2** | Core sampling workflow | Enhanced pipe output |
-| **imageOutput** | Smart image export | Filename parsing |
-| **hiresFix** | Professional upscaling | Multi-stage processing |
+### Step 2: Test Enhanced Features
+1. **Find Node**: ttN → xyPlot → **advPlot images**
+2. **Recommended Settings**:
+   ```
+   📍 Background: Black
+   📍 Text Color: White
+   📍 Font Mode: Fixed
+   📍 Chinese Font: FangZheng FangSong
+   📍 English Font: Times New Roman
+   📍 All Axis Font Size: 28
+   ```
+3. **Test Effect**: Use model names containing Chinese, like "Black Myth Wukong Style"
 
-### 3. Typography Testing Setup
-1. Add `advPlot images` node
-2. Connect any image input  
-3. Set `chinese_font` to "方正仿宋"
-4. Set `font_size_mode` to "Fixed"  
-5. Test with Chinese model names like "杨奇黑神话悟空原画"
-
----
-
-## 📊 Node Categories Overview
-
-<details>
-<summary><strong>🎨 XY Plot Nodes</strong> - Our Main Focus</summary>
-
-- **`adv xyPlot`** - Advanced parameter plotting with auto-completion
-- **`advPlot images`** - ⭐ **Enhanced** with Chinese typography
-- **`advPlot range`** - Numeric range plotting
-- **`advPlot string`** - String delimiter plotting  
-- **`advPlot combo`** - Combo option plotting
-
-</details>
-
-<details>
-<summary><strong>🔧 Pipe System Nodes</strong> - Workflow Efficiency</summary>
-
-- **`pipeLoader v2`** - Efficient model + VAE + CLIP loading
-- **`pipeKSampler v2`** - Advanced sampling with pipe output
-- **`pipeKSamplerSDXL v2`** - SDXL base + refiner workflow
-- **`pipeEDIT`** - Pipe parameter overrides
-- **`pipe > basic_pipe`** - ImpactPack compatibility
-
-</details>
-
-<details>
-<summary><strong>🖼️ Image Processing</strong> - Enhanced Output</summary>
-
-- **`imageOutput`** - Smart preview/save with parsing
-- **`imageRemBG`** - Background removal (RemBG)
-- **`hiresFix`** - Model-based upscaling
-
-</details>
-
-<details>
-<summary><strong>📝 Text & Utilities</strong> - Supporting Tools</summary>
-
-- **`text`** / **`textDebug`** - Text input/output
-- **`textConcat`** - Multi-text combination  
-- **`seed`** / **`int`** / **`float`** - Value utilities
-
-</details>
-
----
-
-## ⚙️ Compatibility & System Requirements
-
-### ✅ Supported Versions
-- **ComfyUI**: v0.345+ (July 2025 compatible)
-- **Python**: 3.8+
-- **Platforms**: Windows 10+, macOS 11+, Linux (Ubuntu 20.04+)
-
-### 🔧 Enhanced Compatibility Features
-- **Nunchaku Support** - Full workflow compatibility
-- **Flux Kontext Integration** - Advanced model support
-- **Legacy Node Support** - Backwards compatible with v1 nodes
-- **Multi-platform Fonts** - Automatic font detection across OS
-
-### 📚 Learning Resources
-
-#### 🎓 For Students & Beginners
-- **Font Configuration Guide**: See `fonts/README.md`
-- **Typography Best Practices**: Test with our enhanced `advPlot images` 
-- **Color Theory Application**: Experiment with our 25 color combinations
-- **Cross-platform Development**: Study our multi-OS font handling
-
-#### 💡 Community Learning
-- **Issues & Discussions**: Share your improvements and questions
-- **Font Contributions**: Add your favorite fonts to the community collection
-- **UX Feedback**: Help us learn what works best for different workflows
+### Step 3: Enjoy Professional Results
+✅ Chinese model names display clearly  
+✅ Unified coordinated font sizes  
+✅ Complete four-sided borders  
+✅ Professional color coordination
 
 ---
 
@@ -255,7 +423,7 @@ If our enhancements help your workflow, please ⭐ star this repository to suppo
 - **Report Issues**: Help us learn by reporting bugs
 - **Suggest Features**: Share ideas for typography and UX improvements  
 - **Share Fonts**: Contribute fonts to our community collection
-- **Documentation**: Help improve our learning resources
+- **Improve Documentation**: Help enhance our learning resources
 
 ### 💖 Original Support
 **Love the original TinyTerra foundation?** [Buy TinyTerra a coffee](https://buymeacoffee.com/tinyterra) ☕

@@ -2,7 +2,7 @@
 
 ## Original Development
 **[TinyTerra](https://github.com/TinyTerra)**
-- Created the original tinyterraNodes extension
+- Created the original TinyTerraNodes extension
 - Developed the core xyPlot functionality
 - Built the pipe system and fullscreen viewer
 - Established the foundation for all advanced features
