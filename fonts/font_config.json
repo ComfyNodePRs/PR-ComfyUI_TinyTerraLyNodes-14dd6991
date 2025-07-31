@@ -1,0 +1,89 @@
+{
+  "chinese_fonts": {
+    "方正仿宋": {
+      "name": "方正仿宋",
+      "paths": [
+        "C:/Windows/Fonts/STFANGSO.TTF",
+        "C:/Windows/Fonts/simfang.ttf",
+        "/System/Library/Fonts/STFangsong.ttc",
+        "/Library/Fonts/STFangsong.ttf",
+        "/usr/share/fonts/truetype/arphic/uming.ttc",
+        "fonts/STFangsong.ttf"
+      ],
+      "fallback": "C:/Windows/Fonts/simsun.ttc"
+    },
+    "微软雅黑": {
+      "name": "微软雅黑", 
+      "paths": [
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/msyh.ttf"
+      ],
+      "fallback": "C:/Windows/Fonts/simsun.ttc"
+    },
+    "宋体": {
+      "name": "宋体",
+      "paths": [
+        "C:/Windows/Fonts/simsun.ttc",
+        "C:/Windows/Fonts/simsun.ttf"
+      ],
+      "fallback": "C:/Windows/Fonts/simhei.ttf"
+    },
+    "黑体": {
+      "name": "黑体",
+      "paths": [
+        "C:/Windows/Fonts/simhei.ttf",
+        "/System/Library/Fonts/Hiragino Sans GB.ttc"
+      ],
+      "fallback": "C:/Windows/Fonts/simsun.ttc"
+    }
+  },
+  "english_fonts": {
+    "Times New Roman": {
+      "name": "Times New Roman",
+      "paths": [
+        "C:/Windows/Fonts/times.ttf",
+        "C:/Windows/Fonts/Times New Roman.ttf",
+        "C:/Windows/Fonts/timesbd.ttf",
+        "/System/Library/Fonts/Times.ttc",
+        "/System/Library/Fonts/Times New Roman.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+        "fonts/times.ttf"
+      ],
+      "fallback": "arial.ttf"
+    },
+    "Arial": {
+      "name": "Arial",
+      "paths": [
+        "C:/Windows/Fonts/arial.ttf",
+        "/System/Library/Fonts/Arial.ttf", 
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+      ],
+      "fallback": "arial.ttf"
+    },
+    "Calibri": {
+      "name": "Calibri",
+      "paths": [
+        "C:/Windows/Fonts/calibri.ttf",
+        "C:/Windows/Fonts/calibrib.ttf"
+      ],
+      "fallback": "C:/Windows/Fonts/arial.ttf"
+    },
+    "Consolas": {
+      "name": "Consolas",
+      "paths": [
+        "C:/Windows/Fonts/consola.ttf",
+        "C:/Windows/Fonts/consolab.ttf"
+      ],
+      "fallback": "C:/Windows/Fonts/arial.ttf"
+    }
+  },
+  "bundled_fonts": {
+    "arial.ttf": "arial.ttf"
+  },
+  "default_settings": {
+    "chinese_font": "方正仿宋",
+    "english_font": "Times New Roman",
+    "font_quality": "high",
+    "anti_aliasing": true
+  }
+}

@@ -1,14 +1,15 @@
 """
-@author: tinyterra
-@title: tinyterraNodes
+@author: tinyterra & Ly-a11
+@title: TinyTerraLyNodes
 @nickname: 🌏
-@description: This extension offers extensive xyPlot, various pipe nodes, fullscreen image viewer based on node history, dynamic widgets, interface customization, and more.
+@description: This extension offers extensive xyPlot, various pipe nodes, fullscreen image viewer based on node history, dynamic widgets, interface customization, advanced font system, and more.
 """
 
 #---------------------------------------------------------------------------------------------------------------------------------------------------#
-# tinyterraNodes developed in 2023 by tinyterra             https://github.com/TinyTerra                                                            #
+# TinyTerraLyNodes developed in 2023 by tinyterra          https://github.com/TinyTerra                                                            #
+# Enhanced in 2025 by Ly-a11                               https://github.com/Ly-a11                                                               #
 # for ComfyUI                                               https://github.com/comfyanonymous/ComfyUI                                               #
-# Like the pack and want to support me?                     https://www.buymeacoffee.com/tinyterra                                                  #
+# Like the pack and want to support us?                     https://www.buymeacoffee.com/tinyterra                                                  #
 #---------------------------------------------------------------------------------------------------------------------------------------------------#
 
 ttN_version = '2.0.7'
@@ -19,6 +20,8 @@ import json
 import copy
 import random
 import datetime
+import asyncio
+import uuid
 from pathlib import Path
 from urllib.request import urlopen
 from collections import OrderedDict
@@ -50,7 +53,7 @@ from .adv_encode import advanced_encode
 from comfy.model_patcher import ModelPatcher
 from nodes import MAX_RESOLUTION, ControlNetApplyAdvanced, ConditioningZeroOut
 from nodes import NODE_CLASS_MAPPINGS as COMFY_CLASS_MAPPINGS
-
+import server
 from .utils import CC, ttNl, ttNpaths, AnyType
 from .ttNexecutor import xyExecutor
 
@@ -516,7 +519,7 @@ class ttNsampler:
         )
 
 class ttNadv_xyPlot:
-    def __init__(self, adv_xyPlot, unique_id, prompt, extra_pnginfo, save_prefix, image_output, executor):
+    def __init__(self, adv_xyPlot, unique_id, prompt, extra_pnginfo, save_prefix, image_output, executor, font_size_mode="Auto", x_font_size=32, y_font_size=32, z_font_size=32, chinese_font="微软雅黑", english_font="Times New Roman"):
         self.executor = executor
         self.unique_id = str(unique_id)
         self.prompt = prompt
@@ -546,6 +549,20 @@ class ttNadv_xyPlot:
 
         self.num = 0
         self.total = (self.num_cols if self.num_cols > 0 else 1) * (self.num_rows if self.num_rows > 0 else 1)
+        
+        # Custom color settings (will be set by advPlot_images node)
+        self.custom_bg_color = None
+        self.custom_text_color = None
+        
+        # Font size settings
+        self.font_size_mode = font_size_mode
+        self.x_font_size = x_font_size
+        self.y_font_size = y_font_size
+        self.z_font_size = z_font_size
+        
+        # Font family settings
+        self.chinese_font = chinese_font
+        self.english_font = english_font
 
     def reset(self):
         self.executor.reset()
@@ -557,20 +574,173 @@ class ttNadv_xyPlot:
         self.image_list = []
         self.ui_list = []
         self.num = 0
+    
+    def get_color_rgb(self, color_name, is_background=True):
+        """Convert color name to RGB tuple"""
+        # Normalize color name to title case for consistent lookup
+        color_name = color_name.title()
+        
+        color_map = {
+            "White": (255, 255, 255, 255),
+            "Black": (0, 0, 0, 255),
+            "Light Gray": (192, 192, 192, 255),
+            "Dark Gray": (64, 64, 64, 255),
+            "Blue": (70, 130, 180, 255),
+            "Red": (255, 0, 0, 255) if not is_background else (139, 0, 0, 255),
+            "Green": (0, 255, 0, 255) if not is_background else (0, 100, 0, 255),
+        }
+        return color_map.get(color_name, (255, 255, 255, 255) if is_background else (0, 0, 0, 255))
+    
+    def get_text_color_name(self, color_name):
+        """Convert color name to text color name for PIL"""
+        # Normalize color name to title case for consistent lookup
+        color_name = color_name.title()
+        
+        color_map = {
+            "White": "white",
+            "Black": "black", 
+            "Red": "red",
+            "Green": "green",  
+            "Blue": "blue",
+        }
+        return color_map.get(color_name, "white")
 
     @staticmethod
-    def get_font(font_size):
+    def detect_text_language(text):
+        """检测文本主要语言类型"""
+        if not text:
+            return "english"
+        
+        chinese_chars = 0
+        total_chars = 0
+        
+        for char in text:
+            if char.strip():  # 忽略空白字符
+                total_chars += 1
+                # 检查是否为中文字符（包括中文标点）
+                if '\u4e00' <= char <= '\u9fff' or '\u3000' <= char <= '\u303f' or '\uff00' <= char <= '\uffef':
+                    chinese_chars += 1
+        
+        if total_chars == 0:
+            return "english"
+        
+        # 如果中文字符占比超过30%，认为是中文文本
+        chinese_ratio = chinese_chars / total_chars
+        return "chinese" if chinese_ratio > 0.3 else "english"
+
+    @staticmethod
+    def load_font_config():
+        """加载字体配置文件"""
+        config_path = os.path.join(os.path.dirname(__file__), "..", "fonts", "font_config.json")
+        try:
+            with open(config_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except:
+            # 返回默认配置
+            return {
+                "chinese_fonts": {
+                    "微软雅黑": {
+                        "name": "微软雅黑",
+                        "paths": ["C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simsun.ttc"],
+                        "fallback": "C:/Windows/Fonts/simsun.ttc"
+                    }
+                },
+                "english_fonts": {
+                    "Arial": {
+                        "name": "Arial", 
+                        "paths": ["C:/Windows/Fonts/arial.ttf"],
+                        "fallback": "arial.ttf"
+                    }
+                },
+                "default_settings": {
+                    "chinese_font": "微软雅黑",
+                    "english_font": "Arial"
+                }
+            }
+
+    @staticmethod 
+    def get_available_fonts():
+        """获取可用字体列表"""
+        config = ttNadv_xyPlot.load_font_config()
+        chinese_fonts = list(config.get("chinese_fonts", {}).keys())
+        english_fonts = list(config.get("english_fonts", {}).keys())
+        return chinese_fonts, english_fonts
+
+    @staticmethod
+    def get_font(font_size, text="", chinese_font_name=None, english_font_name=None):
+        """智能字体加载 - 根据文本类型和用户选择加载合适的字体"""
+        config = ttNadv_xyPlot.load_font_config()
+        
+        # 检测文本语言
+        language = ttNadv_xyPlot.detect_text_language(text)
+        
+        # 确定使用的字体名称
+        if language == "chinese":
+            font_name = chinese_font_name or config["default_settings"]["chinese_font"]
+            font_config = config["chinese_fonts"].get(font_name, {})
+        else:
+            font_name = english_font_name or config["default_settings"]["english_font"] 
+            font_config = config["english_fonts"].get(font_name, {})
+        
         font = None
-        if os.path.exists(ttNpaths.font_path):
-            try:
-                font = ImageFont.truetype(str(Path(ttNpaths.font_path)), font_size)
-            except:
-                pass
-            
+        font_paths = font_config.get("paths", [])
+        
+        # 尝试加载指定字体
+        for font_path in font_paths:
+            if font_path and os.path.exists(font_path):
+                try:
+                    font = ImageFont.truetype(font_path, font_size)
+                    break
+                except Exception as e:
+                    continue
+        
+        # 如果指定字体加载失败，尝试fallback字体
+        if font is None:
+            fallback_path = font_config.get("fallback")
+            if fallback_path and os.path.exists(fallback_path):
+                try:
+                    font = ImageFont.truetype(fallback_path, font_size)
+                except:
+                    pass
+        
+        # 最后尝试bundled字体
+        if font is None:
+            bundled_font_path = str(Path(ttNpaths.font_path)) if os.path.exists(ttNpaths.font_path) else None
+            if bundled_font_path:
+                try:
+                    font = ImageFont.truetype(bundled_font_path, font_size)
+                except:
+                    pass
+        
+        # 最终fallback到系统默认字体
         if font is None:
             font = ImageFont.load_default(font_size)
         
         return font
+    
+    @staticmethod
+    def clean_text_for_display(text):
+        """Clean text for display by removing file extensions and extra whitespace"""
+        if not text:
+            return text
+            
+        # List of common model file extensions to remove
+        extensions_to_remove = [
+            '.safetensors', '.ckpt', '.pt', '.pth', '.bin', '.model',
+            '.json', '.yaml', '.yml', '.txt', '.config'
+        ]
+        
+        # Remove file extensions
+        cleaned_text = text
+        for ext in extensions_to_remove:
+            if cleaned_text.lower().endswith(ext.lower()):
+                cleaned_text = cleaned_text[:-len(ext)]
+                break
+        
+        # Clean up whitespace
+        cleaned_text = cleaned_text.strip()
+        
+        return cleaned_text
     
     @staticmethod
     def rearrange_tensors(latent, num_cols, num_rows):
@@ -604,13 +774,48 @@ class ttNadv_xyPlot:
         return list(reversed(list(nodes_to_keep.keys())))
 
     def create_label(self, img, text, initial_font_size, is_x_label=True, max_font_size=70, min_font_size=21):
+        # Clean the text by removing file extensions and extra whitespace
+        text = self.clean_text_for_display(text)
+        
         label_width = img.width if is_x_label else img.height
 
-        font_size = self.adjust_font_size(text, initial_font_size, label_width)
-        font_size = min(max_font_size, font_size)
-        font_size = max(min_font_size, font_size)
+        # Choose font size based on mode
+        if self.font_size_mode == "Fixed":
+            # Use fixed font size based on axis
+            # For Z labels, we'll use a special parameter passed from plot_images
+            if hasattr(self, '_current_z_font_size'):
+                desired_font_size = self._current_z_font_size
+            else:
+                desired_font_size = self.x_font_size if is_x_label else self.y_font_size
+            # Still respect min/max bounds for safety, but with wider range
+            desired_font_size = min(100, desired_font_size)  # Extended max limit
+            desired_font_size = max(12, desired_font_size)   # Lower min limit
+            
+            # Check if fixed size would cause overlap/clipping
+            # If so, fall back to auto-sizing to ensure functionality
+            test_font = self.get_font(desired_font_size, text, self.chinese_font, self.english_font)
+            try:
+                test_width = ImageDraw.Draw(Image.new('RGB', (1, 1))).textsize(text, font=test_font)[0]
+            except:
+                test_width = ImageDraw.Draw(Image.new('RGB', (1, 1))).textlength(text, font=test_font)
+            
+            # If text is too wide for the available space, fall back to auto mode
+            if test_width > label_width * 1.2:  # Allow 20% overflow tolerance
+                font_size = self.adjust_font_size(text, initial_font_size, label_width)
+                font_size = min(max_font_size, font_size)
+                font_size = max(min_font_size, font_size)
+            else:
+                font_size = desired_font_size
+        else:
+            # Auto mode: use the original auto-sizing logic
+            font_size = self.adjust_font_size(text, initial_font_size, label_width)
+            font_size = min(max_font_size, font_size)
+            font_size = max(min_font_size, font_size)
 
-        if self.invert_bg:
+        # Use custom text color if available, otherwise fall back to invert_bg logic  
+        if self.custom_text_color is not None:
+            fill_color = self.get_text_color_name(self.custom_text_color)
+        elif self.invert_bg:
             fill_color = 'white'
         else:
             fill_color = 'black'
@@ -618,7 +823,10 @@ class ttNadv_xyPlot:
         label_bg = Image.new('RGBA', (label_width, 0), color=(0, 0, 0, 0))  # Temporary height
         d = ImageDraw.Draw(label_bg)
 
-        font = self.get_font(font_size)
+        font = self.get_font(font_size, text, self.chinese_font, self.english_font)
+        
+        # 提高字体质量的设置
+        # 创建高质量的图像进行文本渲染
 
         def split_text_into_lines(text, font, label_width):
             words = text.split()
@@ -647,29 +855,53 @@ class ttNadv_xyPlot:
         line_height = int(font_size * 1.2)  # Increased line height for spacing
         label_height = len(lines) * line_height
 
-        label_bg = Image.new('RGBA', (label_width, label_height), color=(0, 0, 0, 0))
-        d = ImageDraw.Draw(label_bg)
-
+        # 创建更高分辨率的图像以提高字体质量
+        scale_factor = 2  # 2倍超采样
+        high_res_width = label_width * scale_factor
+        high_res_height = label_height * scale_factor
+        high_res_font_size = font_size * scale_factor
+        
+        # 获取高分辨率字体
+        high_res_font = self.get_font(high_res_font_size, text, self.chinese_font, self.english_font)
+        
+        # 创建高分辨率图像
+        high_res_label = Image.new('RGBA', (high_res_width, high_res_height), color=(0, 0, 0, 0))
+        high_res_draw = ImageDraw.Draw(high_res_label)
+        
+        # 在高分辨率图像上绘制文本
         current_y = 0
         for line in lines:
             try:
-                text_width, _ = d.textsize(line, font=font)
+                text_width, _ = high_res_draw.textsize(line, font=high_res_font)
             except:
-                text_width = d.textlength(line, font=font)
-            text_x = (label_width - text_width) // 2
+                text_width = high_res_draw.textlength(line, font=high_res_font)
+            text_x = (high_res_width - text_width) // 2
             text_y = current_y
-            current_y += line_height
-            d.text((text_x, text_y), line, fill=fill_color, font=font)
+            current_y += line_height * scale_factor
+            high_res_draw.text((text_x, text_y), line, fill=fill_color, font=high_res_font)
+        
+        # 缩放回原始尺寸以获得抗锯齿效果
+        label_bg = high_res_label.resize((label_width, label_height), Image.LANCZOS)
 
         return label_bg
 
     def calculate_background_dimensions(self):
-        border_size = int((self.max_width//8)*1.5) if self.y_points is not None or self.x_points is not None else 0
-        bg_width = self.num_cols * (self.max_width + self.grid_spacing) - self.grid_spacing + border_size * (self.y_points != None)
-        bg_height = self.num_rows * (self.max_height + self.grid_spacing) - self.grid_spacing + border_size * (self.x_points != None) + border_size * (self.z_points["1"]["label"] != None)
+        # 计算边框大小 - 任何参数存在时都需要边框
+        has_any_labels = (self.y_points is not None or self.x_points is not None or 
+                         (self.z_points and self.z_points.get("1", {}).get("label") is not None))
+        border_size = int((self.max_width//8)*1.5) if has_any_labels else 0
+        
+        # 修复边框：左右都加边框，上下根据标签存在情况加边框
+        left_border = border_size if (self.y_points is not None or has_any_labels) else 0
+        right_border = border_size if has_any_labels else 0
+        top_border = border_size if (self.x_points is not None or has_any_labels) else 0
+        bottom_border = border_size if ((self.z_points and self.z_points.get("1", {}).get("label") is not None) or has_any_labels) else 0
+        
+        bg_width = self.num_cols * (self.max_width + self.grid_spacing) - self.grid_spacing + left_border + right_border
+        bg_height = self.num_rows * (self.max_height + self.grid_spacing) - self.grid_spacing + top_border + bottom_border
 
-        x_offset_initial = border_size if self.y_points is not None else 0
-        y_offset = border_size if self.x_points is not None else 0
+        x_offset_initial = left_border
+        y_offset = top_border
 
         return bg_width, bg_height, x_offset_initial, y_offset
     
@@ -692,7 +924,10 @@ class ttNadv_xyPlot:
     def plot_images(self, z_label):
         bg_width, bg_height, x_offset_initial, y_offset = self.calculate_background_dimensions()
 
-        if self.invert_bg:
+        # Use custom background color if available, otherwise fall back to invert_bg logic
+        if self.custom_bg_color is not None:
+            bg_color = self.get_color_rgb(self.custom_bg_color, is_background=True)
+        elif self.invert_bg:
              bg_color = (0, 0, 0, 255) 
         else:
             bg_color = (255, 255, 255, 255)
@@ -722,11 +957,32 @@ class ttNadv_xyPlot:
                     label_y = y_offset + (img.height - label_bg.height) // 2
                     background.alpha_composite(label_bg, (label_x, label_y))
 
-                # Handle Z label
-                if z_label is not None:
-                    label_bg = self.create_label(background, z_label, int(48 * img.height / 512))
-                    label_y = background.height - label_bg.height - (label_bg.height) // 2
-                    background.alpha_composite(label_bg, (0, label_y))
+                # Handle Z label (only once per z_label, not for every image)
+                if z_label is not None and row_index == 0 and col_index == 0:
+                    # 使用字体大小控制
+                    if self.font_size_mode == "Fixed":
+                        # 设置临时的Z轴字体大小标记
+                        self._current_z_font_size = self.z_font_size
+                        label_bg = self.create_label(background, z_label, self.z_font_size)
+                        # 清除临时标记
+                        delattr(self, '_current_z_font_size')
+                    else:
+                        z_font_size = int(48 * img.height / 512)
+                        label_bg = self.create_label(background, z_label, z_font_size)
+                    
+                    # 计算Z标签的居中位置
+                    # X轴居中：在整个图像网格的中心
+                    images_total_width = self.num_cols * self.max_width + (self.num_cols - 1) * self.grid_spacing
+                    images_start_x = x_offset_initial
+                    images_center_x = images_start_x + images_total_width // 2
+                    label_x = images_center_x - label_bg.width // 2
+                    
+                    # Y轴位置：在底部边框的中心位置
+                    images_bottom = y_offset + self.num_rows * self.max_height + (self.num_rows - 1) * self.grid_spacing
+                    bottom_border_height = background.height - images_bottom
+                    label_y = images_bottom + (bottom_border_height - label_bg.height) // 2
+                    
+                    background.alpha_composite(label_bg, (label_x, label_y))
                     
                 x_offset += img.width + self.grid_spacing
 
@@ -735,7 +991,7 @@ class ttNadv_xyPlot:
         return sampler.pil2tensor(background)
 
     def adjust_font_size(self, text, initial_font_size, label_width):
-        font = self.get_font(initial_font_size)
+        font = self.get_font(initial_font_size, text, self.chinese_font, self.english_font)
         left, top, right, bottom = font.getbbox(text)
         text_width = right - left
 
@@ -746,12 +1002,23 @@ class ttNadv_xyPlot:
             return initial_font_size
     
     def execute_prompt(self, prompt, extra_data, x_label, y_label, z_label):
-        valid = execution.validate_prompt(prompt)
+        # 使用新的validate_prompt函数验证提示
+        prompt_id = str(uuid.uuid4())
+        
+        # 简单的同步包装器来处理异步验证
+        async def run_validation():
+            return await execution.validate_prompt(prompt_id, prompt)
+        
+        # 在新线程中运行异步函数以避免事件循环冲突
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            future = executor.submit(asyncio.run, run_validation())
+            valid = future.result()
         
         if valid[0]:
             ttNl(f'{CC.GREY}X: {x_label}, Y: {y_label} Z: {z_label}').t(f'Plot Values {self.num}/{self.total} ->').p()
 
-            self.executor.execute(prompt, self.num, extra_data, valid[2])
+            self.executor.execute(prompt, str(self.num), extra_data, valid[2])
 
             if len(self.executor.outputs.get(self.unique_id, [])) > 2:
                 self.latent_list.append(self.executor.outputs[self.unique_id][-6][0]["samples"])
@@ -761,7 +1028,7 @@ class ttNadv_xyPlot:
                 current_node = prompt[self.unique_id]
                 input_link = current_node["inputs"]["image"]
                 
-                image = self.executor.outputs[input_link[0]][input_link[1]][0]
+                image = self.executor.outputs[str(input_link[0])][input_link[1]][0]
                 
             pil_image = ttNsampler.tensor2pil(image)
             self.image_list.append(pil_image)
@@ -1196,7 +1463,7 @@ class ttN_pipeLoader_v2:
     RETURN_NAMES = ("pipe","model", "positive", "negative", "latent", "vae", "clip", "seed", "width", "height", "pos_string", "neg_string")
 
     FUNCTION = "adv_pipeloader"
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def adv_pipeloader(self, ckpt_name, config_name, vae_name, clip_skip,
                        loras,
@@ -1298,7 +1565,7 @@ class ttN_pipeKSampler_v2:
     RETURN_NAMES = ("pipe", "model", "positive", "negative", "latent","vae", "clip", "images", "seed", "plot_image")
     OUTPUT_NODE = True
     FUNCTION = "sample"
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def sample(self, pipe,
                lora_name, lora_strength,
@@ -1483,7 +1750,7 @@ class ttN_pipeKSamplerAdvanced_v2:
     RETURN_NAMES = ("pipe", "model", "positive", "negative", "latent","vae", "clip", "images", "seed", "plot_image")
     OUTPUT_NODE = True
     FUNCTION = "adv_sample"
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def adv_sample(self, pipe,
                lora_name, lora_strength,
@@ -1589,7 +1856,7 @@ class ttN_pipeLoaderSDXL_v2:
 
 
     FUNCTION = "sdxl_pipeloader"
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def sdxl_pipeloader(self, ckpt_name, config_name, vae_name, clip_skip, loras,
                         refiner_ckpt_name, refiner_config_name,
@@ -1726,7 +1993,7 @@ class ttN_pipeKSamplerSDXL_v2:
     RETURN_NAMES = ("sdxl_pipe", "pipe","model", "positive", "negative" , "refiner_model", "refiner_positive", "refiner_negative", "latent", "vae", "clip", "images", "seed", "plot_image")
     OUTPUT_NODE = True
     FUNCTION = "sample"
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def sample(self, sdxl_pipe,
                lora_name, lora_strength,
@@ -1937,7 +2204,7 @@ class ttN_pipe_EDIT:
     RETURN_NAMES = ("pipe", "model", "pos", "neg", "latent", "vae", "clip", "image", "seed")
     FUNCTION = "flush"
 
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def flush(self, pipe=None, model=None, pos=None, neg=None, latent=None, vae=None, clip=None, image=None, seed=None, my_unique_id=None):
 
@@ -2001,7 +2268,7 @@ class ttN_pipe_2BASIC:
     RETURN_NAMES = ("basic_pipe", "pipe",)
     FUNCTION = "flush"
 
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
     
     def flush(self, pipe):
         basic_pipe = (pipe.get('model'), pipe.get('clip'), pipe.get('vae'), pipe.get('positive'), pipe.get('negative'))
@@ -2026,7 +2293,7 @@ class ttN_pipe_2DETAILER:
     RETURN_NAMES = ("detailer_pipe", "pipe")
     FUNCTION = "flush"
 
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def flush(self, pipe, bbox_detector, wildcard, sam_model_opt=None, segm_detector_opt=None, detailer_hook=None):
         detailer_pipe = (pipe.get('model'), pipe.get('clip'), pipe.get('vae'), pipe.get('positive'), pipe.get('negative'), wildcard,
@@ -2062,7 +2329,7 @@ class ttN_pipeEncodeConcat:
     RETURN_NAMES = ("pipe", "positive", "negative", "clip")
     FUNCTION = "concat"
 
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def concat(self, toggle, positive_token_normalization, positive_weight_interpretation,
                negative_token_normalization, negative_weight_interpretation,
@@ -2162,7 +2429,7 @@ class ttN_pipeLoraStack:
     RETURN_NAMES = ("optional_pipe","lora_stack",)
     FUNCTION = "stack"
 
-    CATEGORY = "🌏 tinyterra/pipe"
+    CATEGORY = "🌏 TinyTerraLy/pipe"
 
     def stack(self, toggle, mode, num_loras, optional_pipe=None, lora_stack=None, model_override=None, clip_override=None, **kwargs):
         if (toggle in [False, None, "False"]) or not kwargs:
@@ -2285,7 +2552,7 @@ class ttN_tinyLoader:
     RETURN_NAMES = ("model", "latent", "vae", "clip", "width", "height",)
 
     FUNCTION = "miniloader"
-    CATEGORY = "🌏 tinyterra/base"
+    CATEGORY = "🌏 TinyTerraLy/base"
 
     def miniloader(self, ckpt_name, config_name, sampling, zsnr, cfg_rescale_mult, vae_name, clip_skip,
                        empty_latent_aspect, empty_latent_width, empty_latent_height, batch_size,
@@ -2345,7 +2612,7 @@ class ttN_conditioning:
     RETURN_NAMES = ("model", "positive", "negative", "clip", "pos_string", "neg_string")
 
     FUNCTION = "condition"
-    CATEGORY = "🌏 tinyterra/base"
+    CATEGORY = "🌏 TinyTerraLy/base"
 
     def condition(self, model, clip, loras,
                        positive, positive_token_normalization, positive_weight_interpretation, 
@@ -2423,7 +2690,7 @@ class ttN_KSampler_v2:
     RETURN_NAMES = ("model", "positive", "negative", "latent","vae", "clip", "images", "seed", "plot_image")
     OUTPUT_NODE = True
     FUNCTION = "sample"
-    CATEGORY = "🌏 tinyterra/base"
+    CATEGORY = "🌏 TinyTerraLy/base"
 
     def sample(self, model, positive, negative, latent, vae,
                 lora_name, lora_strength,
@@ -2591,7 +2858,7 @@ class ttN_advanced_XYPlot:
     RETURN_NAMES = ("adv_xyPlot", )
     FUNCTION = "plot"
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
     
     def plot(self, grid_spacing, save_individuals, flip_xy, x_plot=None, y_plot=None, z_plot=None, my_unique_id=None, invert_background=False):
         x_plot = ttN_advanced_XYPlot.get_plot_points(x_plot, my_unique_id, 'X')
@@ -2627,6 +2894,13 @@ class ttN_advPlot_images:
 
     @classmethod
     def INPUT_TYPES(s):
+        # 获取可用字体列表
+        try:
+            chinese_fonts, english_fonts = ttNadv_xyPlot.get_available_fonts()
+        except:
+            chinese_fonts = ["微软雅黑", "宋体", "黑体", "方正仿宋"]
+            english_fonts = ["Times New Roman", "Arial", "Calibri", "Consolas"]
+        
         return {
             "required": {
                 "enabled": ('BOOLEAN',{'default': True}),
@@ -2635,6 +2909,14 @@ class ttN_advPlot_images:
                 "save_prefix": ("STRING", {"default": "ComfyUI"}),
                 "file_type": (OUTPUT_FILETYPES,{"default": "png"}),
                 "embed_workflow": ("BOOLEAN", {"default": True}),
+                "background_color": (["white", "black", "light gray", "dark gray", "blue"],{"default": "White"}),
+                "text_color": (["white", "black", "red", "green", "blue"],{"default": "Black"}),
+                "font_size_mode": (["Auto", "Fixed"],{"default": "Auto"}),
+                "x_font_size": ("INT", {"default": 32, "min": 12, "max": 100, "step": 1}),
+                "y_font_size": ("INT", {"default": 32, "min": 12, "max": 100, "step": 1}),
+                "z_font_size": ("INT", {"default": 32, "min": 12, "max": 100, "step": 1}),
+                "chinese_font": (chinese_fonts, {"default": chinese_fonts[0] if chinese_fonts else "微软雅黑"}),
+                "english_font": (english_fonts, {"default": english_fonts[0] if english_fonts else "Times New Roman"}),
             },
             "optional": {
                 "adv_xyPlot": ("ADV_XYPLOT",),
@@ -2650,9 +2932,9 @@ class ttN_advPlot_images:
     FUNCTION = "plot"
     OUTPUT_NODE = True
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
 
-    def plot(self, enabled, image, adv_xyPlot, image_output, save_prefix, file_type, embed_workflow, prompt=None, extra_pnginfo=None, my_unique_id=None):
+    def plot(self, enabled, image, adv_xyPlot, image_output, save_prefix, file_type, embed_workflow, background_color, text_color, font_size_mode, x_font_size, y_font_size, z_font_size, chinese_font, english_font, prompt=None, extra_pnginfo=None, my_unique_id=None):
         if enabled == False or adv_xyPlot is None:
             return (image, None)
         
@@ -2662,7 +2944,12 @@ class ttN_advPlot_images:
         #random.seed(seed)
             
         executor = xyExecutor()
-        plotter = ttNadv_xyPlot(adv_xyPlot, my_unique_id, prompt, extra_pnginfo, save_prefix, image_output, executor)
+        plotter = ttNadv_xyPlot(adv_xyPlot, my_unique_id, prompt, extra_pnginfo, save_prefix, image_output, executor, font_size_mode, x_font_size, y_font_size, z_font_size, chinese_font, english_font)
+        
+        # Set custom colors
+        plotter.custom_bg_color = background_color
+        plotter.custom_text_color = text_color
+        
         plot_image, images, samples = plotter.xy_plot_process()
         plotter.reset()
         del executor, plotter
@@ -2707,7 +2994,7 @@ class ttN_advPlot_range:
     FUNCTION = "plot"
     OUTPUT_NODE = True
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
 
     def plot(self, node, widget, range_mode, start, step, stop, include_stop, num_steps, label_type):
         if '[' in node and ']' in node:
@@ -2772,7 +3059,7 @@ class ttN_advPlot_string:
     FUNCTION = "plot"
     OUTPUT_NODE = True
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
 
     def plot(self, node, widget, replace_mode, search_string, text, delimiter, label_type):
         if '[' in node and ']' in node:
@@ -2837,7 +3124,7 @@ class ttN_advPlot_combo:
     FUNCTION = "plot"
     OUTPUT_NODE = True
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
 
     def plot(self, node, widget, mode, start_from, end_with, select, selection, label_type, prompt=None):
         if '[' in node and ']' in node:
@@ -2905,7 +3192,7 @@ class ttN_advPlot_merge:
     RETURN_NAMES = ("plot_text",)
     FUNCTION = "plot"
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
 
     def plot(self, label_type, plot_text1='', plot_text2='', ):
         label_map = {
@@ -2986,7 +3273,7 @@ class ttN_multiModelMerge:
     RETURN_NAMES = ("model", "clip",)
     FUNCTION = "mergificate"
 
-    CATEGORY = "🌏 tinyterra"
+    CATEGORY = "🌏 TinyTerraLy"
 
     def mergificate(self, ckpt_A_name, config_A_name, ckpt_B_name, config_B_name, ckpt_C_name, config_C_name,
                 model_interpolation, model_multiplier, clip_interpolation, clip_multiplier,
@@ -3120,7 +3407,7 @@ class ttN_text:
     RETURN_NAMES = ("text",)
     FUNCTION = "conmeow"
 
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
 
     @staticmethod
     def conmeow(text):
@@ -3148,7 +3435,7 @@ class ttN_textDebug:
     FUNCTION = "write"
     OUTPUT_NODE = True
 
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
 
     def write(self, print_to_console, console_title, execute, text, prompt, extra_pnginfo, my_unique_id):
         if execute == "Always":
@@ -3202,7 +3489,7 @@ class ttN_concat:
     RETURN_NAMES = ("concat",)
     FUNCTION = "conmeow"
 
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
 
     def conmeow(self, text1='', text2='', text3='', delimiter=''):
         text1 = '' if text1 == 'undefined' else text1
@@ -3238,7 +3525,7 @@ class ttN_text3BOX_3WAYconcat:
     RETURN_NAMES = ("text1", "text2", "text3", "1 & 2", "1 & 3", "2 & 3", "concat",)
     FUNCTION = "conmeow"
 
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
 
     def conmeow(self, text1='', text2='', text3='', delimiter=''):
         text1 = '' if text1 == 'undefined' else text1
@@ -3281,7 +3568,7 @@ class ttN_text7BOX_concat:
     RETURN_NAMES = ("text1", "text2", "text3", "text4", "text5", "text6", "text7", "concat",)
     FUNCTION = "conmeow"
 
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
 
     def conmeow(self, text1, text2, text3, text4, text5, text6, text7, delimiter):
         text1 = '' if text1 == 'undefined' else text1
@@ -3317,7 +3604,7 @@ class ttN_textCycleLine:
     RETURN_TYPES = ("STRING",)
     FUNCTION = "cycle"
 
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
 
     def cycle(self, text, index, index_control='randomized'):
         lines = text.split('\n')
@@ -3349,7 +3636,7 @@ class ttN_textOUPUT:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("text",)
     FUNCTION = "output"
-    CATEGORY = "🌏 tinyterra/text"
+    CATEGORY = "🌏 TinyTerraLy/text"
     OUTPUT_NODE = True
 
     def output(self, text_output, text, output_path, save_prefix, number_padding, file_type, overwrite_existing, prompt, extra_pnginfo, my_unique_id):
@@ -3381,7 +3668,7 @@ class ttN_INT:
     RETURN_NAMES = ("int", "float", "text",)
     FUNCTION = "convert"
 
-    CATEGORY = "🌏 tinyterra/util"
+    CATEGORY = "🌏 TinyTerraLy/util"
 
     @staticmethod
     def convert(int):
@@ -3404,7 +3691,7 @@ class ttN_FLOAT:
     RETURN_NAMES = ("float", "int", "text",)
     FUNCTION = "convert"
 
-    CATEGORY = "🌏 tinyterra/util"
+    CATEGORY = "🌏 TinyTerraLy/util"
 
     @staticmethod
     def convert(float):
@@ -3428,7 +3715,7 @@ class ttN_SEED:
     FUNCTION = "plant"
     OUTPUT_NODE = True
 
-    CATEGORY = "🌏 tinyterra/util"
+    CATEGORY = "🌏 TinyTerraLy/util"
 
     @staticmethod
     def plant(seed):
@@ -3451,7 +3738,7 @@ class ttN_debugInput:
     RETURN_TYPES = tuple()
     RETURN_NAMES = tuple()
     FUNCTION = "debug"
-    CATEGORY = "🌏 tinyterra/util"
+    CATEGORY = "🌏 TinyTerraLy/util"
     OUTPUT_NODE = True
 
     def debug(_, print_to_console, console_title, console_color, debug=None):
@@ -3486,7 +3773,7 @@ class ttN_imageREMBG:
     RETURN_TYPES = ("IMAGE", "MASK")
     RETURN_NAMES = ("image", "mask")
     FUNCTION = "remove_background"
-    CATEGORY = "🌏 tinyterra/image"
+    CATEGORY = "🌏 TinyTerraLy/image"
     OUTPUT_NODE = True
 
     def remove_background(self, image, image_output, save_prefix, prompt, extra_pnginfo, my_unique_id):
@@ -3546,7 +3833,7 @@ class ttN_imageOUPUT:
     RETURN_TYPES = ("IMAGE",)
     RETURN_NAMES = ("image",)
     FUNCTION = "output"
-    CATEGORY = "🌏 tinyterra/image"
+    CATEGORY = "🌏 TinyTerraLy/image"
     OUTPUT_NODE = True
 
     def output(self, image, image_output, output_path, save_prefix, number_padding, file_type, overwrite_existing, embed_workflow, prompt, extra_pnginfo, my_unique_id):
@@ -3589,7 +3876,7 @@ class ttN_modelScale:
     RETURN_NAMES = ("latent", 'image',)
 
     FUNCTION = "upscale"
-    CATEGORY = "🌏 tinyterra/image"
+    CATEGORY = "🌏 TinyTerraLy/image"
     OUTPUT_NODE = True
 
     def vae_encode_crop_pixels(self, pixels):
@@ -3655,7 +3942,7 @@ class ttN_modelScale:
 #---------------------------------------------------------------ttN/image END-----------------------------------------------------------------------#
 
 TTN_VERSIONS = {
-    "tinyterraNodes": ttN_version,
+    "TinyTerraLyNodes": ttN_version,
     "pipeLoader_v2": ttN_pipeLoader_v2.version,
     "tinyKSampler": ttN_KSampler_v2.version,
     "tinyLoader": ttN_tinyLoader.version,

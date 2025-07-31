@@ -148,7 +148,7 @@ class ttN_advanced_XYPlot:
     RETURN_NAMES = ("adv_xyPlot", )
     FUNCTION = "plot"
 
-    CATEGORY = "🌏 tinyterra/xyPlot"
+    CATEGORY = "🌏 TinyTerraLy/xyPlot"
     
     def plot(self, grid_spacing, save_individuals, flip_xy, x_plot=None, y_plot=None, prompt=None, extra_pnginfo=None, my_unique_id=None):
         x_plot = ttN_advanced_XYPlot.get_plot_points(x_plot, my_unique_id)

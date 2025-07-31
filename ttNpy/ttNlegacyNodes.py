@@ -765,8 +765,35 @@ class ttNxyPlot:
         return plot_image_vars, value_label
     
     @staticmethod
-    def get_font(font_size):
-        return ImageFont.truetype(str(Path(ttNpaths.font_path)), font_size)
+    def get_font(font_size, text="", chinese_font_name="微软雅黑", english_font_name="Times New Roman"):
+        """使用新的智能字体系统 - Legacy节点兼容版本"""
+        # 导入新的字体管理系统
+        from .tinyterraNodes import ttNadv_xyPlot
+        return ttNadv_xyPlot.get_font(font_size, text, chinese_font_name, english_font_name)
+    
+    @staticmethod
+    def clean_text_for_display(text):
+        """Clean text for display by removing file extensions and extra whitespace"""
+        if not text:
+            return text
+            
+        # List of common model file extensions to remove
+        extensions_to_remove = [
+            '.safetensors', '.ckpt', '.pt', '.pth', '.bin', '.model',
+            '.json', '.yaml', '.yml', '.txt', '.config'
+        ]
+        
+        # Remove file extensions
+        cleaned_text = text
+        for ext in extensions_to_remove:
+            if cleaned_text.lower().endswith(ext.lower()):
+                cleaned_text = cleaned_text[:-len(ext)]
+                break
+        
+        # Clean up whitespace
+        cleaned_text = cleaned_text.strip()
+        
+        return cleaned_text
     
     @staticmethod
     def update_label(label, value, num_items):
@@ -806,6 +833,9 @@ class ttNxyPlot:
             return initial_font_size
     
     def create_label(self, img, text, initial_font_size, is_x_label=True, max_font_size=70, min_font_size=10):
+        # Clean the text by removing file extensions and extra whitespace
+        text = self.clean_text_for_display(text)
+        
         label_width = img.width if is_x_label else img.height
 
         # Adjust font size
@@ -1100,7 +1130,7 @@ class ttN_XYPlot:
     RETURN_NAMES = ("xyPlot", )
     FUNCTION = "plot"
 
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
     
     def plot(self, grid_spacing, latent_id, output_individuals, flip_xy, x_axis, x_values, y_axis, y_values):
         def clean_values(values):
@@ -1180,7 +1210,7 @@ class ttN_pipe_IN:
     RETURN_NAMES = ("pipe", )
     FUNCTION = "flush"
 
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
 
     def flush(self, model, pos=0, neg=0, latent=0, vae=0, clip=0, image=0, seed=0):
         pipe = {"model": model,
@@ -1221,7 +1251,7 @@ class ttN_pipe_OUT:
     RETURN_NAMES = ("model", "pos", "neg", "latent", "vae", "clip", "image", "seed", "pipe")
     FUNCTION = "flush"
 
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
     
     def flush(self, pipe):
         model = pipe.get("model")
@@ -1277,7 +1307,7 @@ class ttN_TSC_pipeLoader:
     RETURN_NAMES = ("pipe","model", "positive", "negative", "latent", "vae", "clip", "seed",)
 
     FUNCTION = "adv_pipeloader"
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
 
     def adv_pipeloader(self, ckpt_name, config_name, vae_name, clip_skip,
                        lora1_name, lora1_model_strength, lora1_clip_strength,
@@ -1444,7 +1474,7 @@ class ttN_TSC_pipeKSampler:
     RETURN_NAMES = ("pipe", "model", "positive", "negative", "latent","vae", "clip", "image", "seed", )
     OUTPUT_NODE = True
     FUNCTION = "sample"
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
 
     def sample(self, pipe, lora_name, lora_model_strength, lora_clip_strength, sampler_state, steps, cfg, sampler_name, scheduler, image_output, save_prefix, denoise=1.0, 
                optional_model=None, optional_positive=None, optional_negative=None, optional_latent=None, optional_vae=None, optional_clip=None, seed=None, xyPlot=None, upscale_method=None, factor=None, crop=None, prompt=None, extra_pnginfo=None, my_unique_id=None, start_step=None, last_step=None, force_full_denoise=False, disable_noise=False):
@@ -1665,7 +1695,7 @@ class ttN_pipeKSamplerAdvanced:
     RETURN_NAMES = ("pipe", "model", "positive", "negative", "latent","vae", "clip", "image", "seed", )
     OUTPUT_NODE = True
     FUNCTION = "sample"
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
 
     def sample(self, pipe,
                lora_name, lora_model_strength, lora_clip_strength,
@@ -1733,7 +1763,7 @@ class ttN_pipeLoaderSDXL:
     RETURN_NAMES = ("sdxl_pipe","model", "positive", "negative", "vae", "clip", "refiner_model", "refiner_positive", "refiner_negative", "refiner_vae", "refiner_clip", "latent", "seed",)
 
     FUNCTION = "adv_pipeloader"
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
 
     def adv_pipeloader(self, ckpt_name, vae_name,
                        lora1_name, lora1_model_strength, lora1_clip_strength,
@@ -1921,7 +1951,7 @@ class ttN_pipeKSamplerSDXL:
     RETURN_NAMES = ("sdxl_pipe", "model", "positive", "negative" ,"vae", "refiner_model", "refiner_positive", "refiner_negative" ,"refiner_vae", "latent", "clip", "image", "seed", )
     OUTPUT_NODE = True
     FUNCTION = "sample"
-    CATEGORY = "🌏 tinyterra/legacy"
+    CATEGORY = "🌏 TinyTerraLy/legacy"
 
     def sample(self, sdxl_pipe, sampler_state,
                base_steps, refiner_steps, cfg, sampler_name, scheduler, image_output, save_prefix, denoise=1.0, 
