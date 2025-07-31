@@ -3,19 +3,27 @@ name = "comfyui_tinyterralynodes"
 description = "Enhanced xyPlot with systematic model testing, automated quality assessment, various pipe nodes, fullscreen image viewer, and professional Chinese typography support."
 version = "2.1.0"
 license = { file = "LICENSE" }
+requires-python = ">=3.8"
 dependencies = [
     "opencv-python>=4.5.0",
     "numpy>=1.19.0",
-    "PIL>=8.0.0",
+    "Pillow>=8.0.0",
     "scipy>=1.7.0",
     "scikit-image>=0.18.0"
 ]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Environment :: GPU :: AMD ROCm"
+]
 
 [project.urls]
-Repository = "https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes"  # 更新为您的仓库地址
+Repository = "https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes"
+Documentation = "https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes/blob/main/README.md"
+"Bug Tracker" = "https://github.com/Ly-scnu/ComfyUI_TinyTerraLyNodes/issues"
 
 [tool.comfy]
 PublisherId = "Ly-scnu"
 DisplayName = "TinyTerraLy Enhanced Nodes"
-Icon = "images/icon.jpg"
-Models = []
+Icon = "https://raw.githubusercontent.com/Ly-scnu/ComfyUI_TinyTerraLyNodes/main/images/icon.jpg"
+requires-comfyui = ">=0.3.45"
